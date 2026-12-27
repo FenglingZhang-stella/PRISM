@@ -93,6 +93,7 @@ The following public datasets were used for model training, comparison and fine-
 | Xenium human breast cancer | Single-cell expression profiles paired with post-Xenium H&E images for training and testing across sections. | [10x Genomics · Breast cancer preview](https://www.10xgenomics.com/products/xenium-in-situ/preview-dataset-human-breast) · [Predesigned panel](https://www.10xgenomics.com/datasets/ffpe-human-breast-with-pre-designed-panel-1-standard) |
 | Visium HD human colorectal cancer | H&E images and high-resolution spatial counts aggregated to cells for fine-tuning and evaluation. | [10x Genomics · Colorectal cancer](https://www.10xgenomics.com/platforms/visium/product-family/dataset-human-crc) |
 
+
 ### Prepare your own data
 
 Use one directory per section or cell region. The [input guide](preprocessing/README.md) shows real rows from the examples and a short script to check your files.
@@ -108,6 +109,16 @@ spot/                      cell/
 
 Keep the rows of `features.npz` in the same order as `coords.csv`. For Cell, each coordinate ID must match a nucleus label in `mask.tif`. Include raw counts in `counts.csv` for training and evaluation. Inference only needs the image, positions, features and, for Cell, the mask.
 
+## Pretrained Models
+
+Pretrained PRISM checkpoints are available on
+[GitHub Releases](你的Release链接).
+
+Download the required checkpoints and place them in
+the `checkpoints/` directory at the repository root.
+
+The model architecture and gene order are automatically
+restored from each checkpoint during inference.
 ## Tutorial
 
 Open [01 · Spot-level prediction](examples/tutorials/01_spot_level.ipynb) or [02 · Single-cell prediction](examples/tutorials/02_cell_level.ipynb). Both notebooks include the training progress, validation output and prediction plots from an example run.
