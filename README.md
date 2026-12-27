@@ -174,9 +174,6 @@ branches = ["morphological_context", "niche_context", "histoarchitectural_contex
 # Use the short tutorial schedule. False selects the schedule in configs/.
 use_demo_schedule = True
 ```
-
-To train a two-branch model, remove one name from `branches`. For Cell, keep N or H active because the nuclear encoder supplies features to these branches.
-
 ### Step 3. Train PRISM
 
 Run the training cell. The [trainer](prism/trainer.py) uses AdamW with a one-epoch warm-up followed by cosine decay in the tutorial. Separate progress bars track training and validation. Each run writes to a new directory under `outputs/spot/` or `outputs/cell/`.
@@ -237,7 +234,7 @@ outputs/<resolution>/<run>/
 
 ### Step 5. Predict with a released model
 
-Step 5 uses the **full example**. It reports whether it ran inference or read `released_predictions.npz`. The [loader](prism/utils.py) restores the architecture and gene order from the checkpoint. The released Spot model uses M + N + H. The released Cell model uses N + H with the nuclear encoder. You can keep the training settings in step 2 unchanged.
+Step 5 uses the **full example**. It reports whether it ran inference or read `released_predictions.npz`. The [loader](prism/utils.py) restores the architecture and gene order from the checkpoint. 
 
 For command-line inference, place the matching weights in `checkpoints/` and choose a new output path for each run.
 
@@ -275,8 +272,7 @@ Path("outputs").mkdir(exist_ok=True)
 expression.to_csv("outputs/cell_expression.csv", index_label="id")
 ```
 
-The archive preserves signed regression outputs in `raw`. The exported `expression` matrix clips negative predictions to zero and removes the training scale factor. Its units are `log1p(CPM)` for Spot and `log1p(count)` for Cell.
-
+The archive preserves signed regression outputs in `raw`. The exported `expression` matrix clips negative predictions to zero and removes the training scale factor. 
 ### Step 6. Visualize the predictions
 
 The final cell saves `released/expression_comparison.png` for the genes with the greatest variation across positions. Each violin spans that gene’s own 0–1 range. This display scaling leaves the exported expression matrix unchanged. With measured counts, the notebook also plots the distribution of gene-wise correlations.
@@ -317,6 +313,5 @@ The script writes `comparison.png` and `comparison.pdf`. Compare them with the [
 
 [![Comparison of expression prediction methods using the supplied tables and images](reproducibility/comparison.png)](reproducibility/comparison.png)
 
-The script redraws the figure from saved results. Repeating the full training and benchmarking experiments requires the complete prepared datasets, original splits, training configurations and outputs from the comparison methods.
 
 [Input guide](preprocessing/README.md) · [Demo gallery](examples/demo/README.md) · [Licence and attributions](LICENCE)
