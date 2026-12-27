@@ -1,0 +1,23 @@
+resolution: cell
+expression:
+  transform: scaled_log1p
+  scale: 5.0
+model:
+  active_branches: [morphological_context, niche_context, histoarchitectural_context]
+  use_nucleus_context: true
+  nucleus_chunk_size: 128
+  morphological_chunk_size: 32
+train:
+  seed: 42
+  epochs: 50
+  lr: 0.0001
+  weight_decay: 0.0001
+  warmup_epochs: 10
+  lr_min_ratio: 0.1
+  grad_clip: 1.0
+  grad_accum_steps: 2
+  corr_weight: 0.6
+  branch_distill_alpha: 0.3
+  branch_loss_weight: 0.2
+  branch_reduction: sum
+  selection: gene_cell_mean

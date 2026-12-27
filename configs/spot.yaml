@@ -1,0 +1,22 @@
+resolution: spot
+expression:
+  transform: log_cpm
+  target_sum: 1000000
+model:
+  active_branches: [morphological_context, niche_context, histoarchitectural_context]
+  use_nucleus_context: false
+  morphological_chunk_size: 256
+train:
+  seed: 42
+  epochs: 300
+  lr: 0.0001
+  weight_decay: 0.0001
+  warmup_epochs: 10
+  lr_min_ratio: 0.1
+  grad_clip: 1.0
+  grad_accum_steps: 1
+  corr_weight: 0.6
+  branch_distill_alpha: 0.3
+  branch_loss_weight: 0.2
+  branch_reduction: mean
+  selection: gene_pcc
