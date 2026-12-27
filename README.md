@@ -3,6 +3,7 @@
 ## Introduction
 
 PRISM predicts spatial gene expression from hematoxylin and eosin (H&E) images at **spot and single-cell resolution**. It takes an image and a set of tissue locations and returns an expression matrix with one row per spot or cell and one column per gene.
+<img width="2370" height="677" alt="image" src="https://github.com/user-attachments/assets/a6dce1f9-9a68-45da-bb60-0f3c8498c83c" />
 
 Two cells with similar shapes can lie in very different tissue environments. PRISM combines features from a frozen Prov-GigaPath encoder with three complementary views of each location.
 
