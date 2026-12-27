@@ -112,7 +112,7 @@ Keep the rows of `features.npz` in the same order as `coords.csv`. For Cell, eac
 ## Pretrained Models
 
 Pretrained PRISM checkpoints are available on
-[GitHub Releases](你的Release链接).
+[GitHub Releases](https://github.com/FenglingZhang-stella/PRISM/releases)
 
 Download the required checkpoints and place them in
 the `checkpoints/` directory at the repository root.
