@@ -13,7 +13,7 @@ parser = argparse.ArgumentParser(description='Plot the supplied performance and 
 parser.add_argument('--output-dir', type=Path, default=Path('outputs/reproducibility'))
 dest = parser.parse_args().output_dir
 dest.mkdir(exist_ok=True, parents=True)
-if (dest / 'comparison.pdf').exists() or (dest / 'comparison.png').exists():
+if any((dest / f'{name}.{ext}').exists() for name in ('comparison', 'ablation') for ext in ('pdf', 'png', 'svg')):
     parser.error('Choose a new output directory')
 DATA = Path(__file__).resolve().parent
 plt.rcParams.update({'font.family': ['Liberation Sans', 'DejaVu Sans'], 'text.color': '#22272A', 'axes.labelcolor': '#22272A', 'axes.edgecolor': '#22272A', 'xtick.color': '#22272A', 'ytick.color': '#22272A', 'font.size': 6.5, 'axes.labelsize': 6.8, 'axes.titlesize': 7.5, 'xtick.labelsize': 6.2, 'ytick.labelsize': 6.2, 'axes.linewidth': 0.55, 'legend.frameon': False, 'xtick.major.size': 2.4, 'ytick.major.size': 2.4, 'pdf.fonttype': 42, 'svg.fonttype': 'none'})
@@ -154,25 +154,34 @@ ax.set(ylabel='Mean ROC AUC', xlabel='Raw-count threshold', xticks=sorted(auc.th
 ax.legend(ncol=2, loc='center', bbox_to_anchor=(85.5 / W, 1 - 133.6 / H), bbox_transform=fig.transFigure, fontsize=6.05, columnspacing=0.75, handlelength=1.15, handletextpad=0.35, borderpad=0, borderaxespad=0)
 
 # G. Branch ablation
-ax = axis('g', 139, 136.4, 28.4, 25.4)
-ab = read(DATA / 'ablation.csv')
-labels = ab.label.to_list()
-colors = ['#C24B4B', '#9EC97A', '#8DB6DB', '#9F94BE', '#6DB5AB', '#9EC97A', '#BA9AC7']
-y = np.arange(len(labels))
-a, sd = (ab['mean'].to_numpy(), ab.sd.to_numpy())
-ax.barh(y, a, height=0.55, color=[to_rgba(c, 0.65) for c in colors], edgecolor=colors, lw=0.5)
-ax.errorbar(a, y, xerr=sd, fmt='none', ecolor='#35383A', elinewidth=0.7, capsize=1.9, capthick=0.65)
-ax.set_yticks(y, labels)
-ax.tick_params(axis='y', length=0, pad=2.5)
-ax.get_yticklabels()[0].set(color='#B84043', weight='bold')
-ax.set_ylim(6.65, -0.65)
-ax.set_xlim(0, max(a + sd) * 1.07)
-ax.xaxis.set_major_locator(MaxNLocator(nbins=4, steps=[1, 2, 2.5, 5, 10]))
-ax.set_xlabel('Mean gene PCC')
-for k in ['e', 'f', 'g']:
-    axes[k].spines[['top', 'right']].set_visible(False)
-    axes[k].set_axisbelow(True)
-    axes[k].grid(axis='x' if k == 'g' else 'y', color='#E7E7E7', lw=0.4)
-for ext in ('pdf', 'png'):
-    fig.savefig(dest / f'comparison.{ext}', dpi=600)
-plt.close(fig)
+ab = read(DATA / 'ablation.csv', usecols=['label', 'mean', 'sd'])
+means = ab['mean'].to_numpy()
+sd = ab['sd'].to_numpy()
+
+def plot_ablation(ax):
+    colors = ['#C24B4B', '#9EC97A', '#8DB6DB', '#9F94BE', '#6DB5AB', '#9EC97A', '#BA9AC7']
+    y = np.arange(len(ab))
+    ax.barh(y, means, height=0.55, color=[to_rgba(c, 0.65) for c in colors], edgecolor=colors, lw=0.5)
+    ax.errorbar(means, y, xerr=sd, fmt='none', ecolor='#35383A', elinewidth=0.7, capsize=1.9, capthick=0.65)
+    ax.set_yticks(y, ab.label.to_list())
+    ax.tick_params(axis='y', length=0, pad=2.5)
+    ax.get_yticklabels()[0].set(color='#B84043', weight='bold')
+    ax.set_ylim(6.65, -0.65)
+    ax.set_xlim(0, max(means + sd) * 1.07)
+    ax.xaxis.set_major_locator(MaxNLocator(nbins=4, steps=[1, 2, 2.5, 5, 10]))
+    ax.set_xlabel('Mean gene PCC')
+
+plot_ablation(axis('g', 139, 136.4, 28.4, 25.4))
+panel = plt.figure(figsize=(65 / 25.4, 42 / 25.4))
+panel.text(1 / 65, 1 - 2.9 / 42, 'G', fontsize=10, weight='bold', va='center')
+panel_ax = panel.add_axes([30 / 65, 9.8 / 42, 28.4 / 65, 25.4 / 42])
+plot_ablation(panel_ax)
+for ax in (axes['e'], axes['f'], axes['g'], panel_ax):
+    ax.spines[['top', 'right']].set_visible(False)
+    ax.set_axisbelow(True)
+    ax.grid(axis='x' if ax in (axes['g'], panel_ax) else 'y', color='#E7E7E7', lw=0.4)
+for figure, name in ((fig, 'comparison'), (panel, 'ablation')):
+    figure.savefig(dest / f'{name}.pdf', dpi=600)
+    figure.savefig(dest / f'{name}.png', dpi=600)
+    figure.savefig(dest / f'{name}.svg', dpi=600)
+    plt.close(figure)
